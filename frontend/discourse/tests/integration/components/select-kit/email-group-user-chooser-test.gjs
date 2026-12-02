@@ -5,7 +5,7 @@ import EmailGroupUserChooser from "discourse/select-kit/components/email-group-u
 import { setupRenderingTest } from "discourse/tests/helpers/component-test";
 import { paste } from "discourse/tests/helpers/qunit-helpers";
 import selectKit from "discourse/tests/helpers/select-kit-helper";
-import pretender, { response } from "../../../helpers/create-pretender";
+import pretender, { response } from "../../../helpers/create-pretender.js";
 
 module(
   "Integration | Component | SelectKit | EmailGroupUserChooser",
@@ -98,6 +98,11 @@ module(
           full_name: "Team A",
           isGroup: true,
         },
+        {
+          name: "team_b",
+          full_name: null,
+          isGroup: true,
+        },
       ]);
 
       await render(
@@ -116,11 +121,23 @@ module(
       await this.subject.expand();
 
       assert
-        .dom(".email-group-user-chooser__group .identifier")
+        .dom(
+          ".email-group-user-chooser-row[data-index='0'] .email-group-user-chooser__group .identifier"
+        )
         .doesNotExist("hides the equivalent group name");
       assert
-        .dom(".email-group-user-chooser__group .name")
+        .dom(
+          ".email-group-user-chooser-row[data-index='0'] .email-group-user-chooser__group .name"
+        )
         .hasText("Team A", "keeps the full group name visible");
+      assert
+        .dom(
+          ".email-group-user-chooser-row[data-index='1'] .email-group-user-chooser__group .identifier"
+        )
+        .hasText(
+          "team_b",
+          "renders the second group identifier as expected since they have no name"
+        );
     });
 
     test("prioritizeUserNameOrdering can render the name before username", async function (assert) {
@@ -202,7 +219,15 @@ module(
     });
 
     test("pasting", async function (assert) {
-      await render(<template><EmailGroupUserChooser /></template>);
+      this.set("onChange", (value) => this.set("value", value));
+      await render(
+        <template>
+          <EmailGroupUserChooser
+            @onChange={{this.onChange}}
+            @value={{this.value}}
+          />
+        </template>
+      );
 
       await this.subject.expand();
       await paste(".filter-input", "foo,bar");

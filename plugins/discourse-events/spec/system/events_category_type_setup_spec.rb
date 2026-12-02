@@ -5,7 +5,7 @@ RSpec.describe "Events Category Type Setup" do
 
   let(:form) { PageObjects::Components::FormKit.new(".form-kit") }
   let(:category_type_card) { PageObjects::Components::CategoryTypeCard.new }
-  let(:banner) { PageObjects::Components::AdminChangesBanner.new }
+  let(:banner) { PageObjects::Components::DFloatingControlBar.new }
   let(:toast) { PageObjects::Components::Toasts.new }
 
   before do
@@ -48,7 +48,7 @@ RSpec.describe "Events Category Type Setup" do
     fab!(:category)
 
     before do
-      DiscourseCalendar::Categories::Types::Events.configure_category(
+      DiscourseEvents::Categories::Types::Events.configure_category(
         category,
         guardian: admin.guardian,
       )
@@ -82,7 +82,7 @@ RSpec.describe "Events Category Type Setup" do
     end
 
     it "preloads stored category_settings values onto the edit form" do
-      DiscourseCalendar::Categories::Types::Events.configure_category(
+      DiscourseEvents::Categories::Types::Events.configure_category(
         category,
         guardian: admin.guardian,
         configuration_values: {

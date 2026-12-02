@@ -61,11 +61,11 @@ class UserUpdater
     sidebar_link_to_filtered_list
     sidebar_show_count_of_new_items
     watched_precedence_over_muted
-    topics_unread_when_closed
     composition_mode
     send_shortcut
     automatically_translate
     understood_languages
+    hidden_composer_toolbar_buttons
   ]
 
   NOTIFICATION_SCHEDULE_ATTRS = -> do

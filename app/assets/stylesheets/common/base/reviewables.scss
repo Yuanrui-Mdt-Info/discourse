@@ -10,6 +10,7 @@
   .status {
     color: var(--primary-medium);
 
+    span.no-problem-found,
     span.approved {
       color: var(--success);
 
@@ -18,6 +19,7 @@
       }
     }
 
+    span.problem-confirmed,
     span.rejected {
       color: var(--danger);
 
@@ -222,6 +224,13 @@
       @include viewport.until(sm) {
         width: auto;
       }
+    }
+
+    .reviewable-user-avatar {
+      width: 6em;
+      height: 6em;
+      object-fit: cover;
+      border-radius: var(--d-border-radius);
     }
   }
 }

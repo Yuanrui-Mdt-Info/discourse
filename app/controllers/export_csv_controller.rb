@@ -4,6 +4,8 @@ class ExportCsvController < ApplicationController
   requires_login
   skip_before_action :preload_json, :check_xhr, only: [:show]
 
+  MAX_ARG_VALUE_LENGTH = 300
+
   def export_entity
     entity = export_params[:entity]
     entity_id = params.dig(:args, :export_user_id)&.to_i if entity == "user_archive"
@@ -11,9 +13,14 @@ class ExportCsvController < ApplicationController
     raise Discourse::InvalidParameters.new(:entity) unless entity.is_a?(String) && entity.size < 100
 
     (export_params[:args] || {}).each do |key, value|
-      unless value.is_a?(String) && value.size < 100
+      unless value.is_a?(String) && value.size < MAX_ARG_VALUE_LENGTH
         raise Discourse::InvalidParameters.new("args.#{key}")
       end
+    end
+
+    report_name = export_params.dig(:args, :name) if entity == "report"
+    if report_name.present? && !Report::VALID_TYPE_REGEX.match?(report_name)
+      raise Discourse::InvalidParameters.new("args.name")
     end
 
     if entity == "user_archive"
@@ -90,7 +97,10 @@ class ExportCsvController < ApplicationController
     @_export_params ||=
       begin
         params.require(:entity)
-        params.permit(:entity, args: [*Report::FILTERS, *UserHistory.staff_filters]).to_h
+        params.permit(
+          :entity,
+          args: [*Report::FILTERS, *UserHistory.staff_filters, :category_ids, :groups],
+        ).to_h
       end
   end
 end
