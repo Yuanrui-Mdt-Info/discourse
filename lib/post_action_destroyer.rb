@@ -2,7 +2,7 @@
 
 class PostActionDestroyer
   class DestroyResult < PostActionResult
-    attr_accessor :post
+    attr_accessor :post, :error_type
   end
 
   def initialize(destroyed_by, post, post_action_type_id, opts = {})
@@ -41,6 +41,9 @@ class PostActionDestroyer
 
     unless @opts[:skip_delete_check] == true || guardian.can_delete?(post_action)
       result.forbidden = true
+      if guardian.post_action_delete_denial_reason(post_action) == :like_undo_expired
+        result.error_type = :like_undo_expired
+      end
       result.add_error(I18n.t("invalid_access"))
       return result
     end

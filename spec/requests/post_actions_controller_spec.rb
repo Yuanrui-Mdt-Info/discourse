@@ -62,8 +62,9 @@ RSpec.describe PostActionsController do
           ).to eq(false)
         end
 
-        it "isn't deleted when the user doesn't have permission" do
-          post_action.update!(created_at: 1.day.ago)
+        it "identifies an expired like" do
+          SiteSetting.post_undo_action_window_mins = 5
+          post_action.update!(created_at: 6.minutes.ago)
 
           delete "/post_actions/#{post.id}.json",
                  params: {
@@ -71,6 +72,19 @@ RSpec.describe PostActionsController do
                  }
 
           expect(response).to be_forbidden
+          expect(response.parsed_body["error_type"]).to eq("like_undo_expired")
+          expect(post_action.reload.deleted_at).to be_nil
+        end
+
+        it "keeps the usual permission error for an archived topic with an old like" do
+          post.topic.update!(archived: true)
+          post_action.update!(created_at: 1.day.ago)
+
+          delete "/post_actions/#{post.id}.json",
+                 params: { post_action_type_id: PostActionType.types[:like] }
+
+          expect(response).to be_forbidden
+          expect(response.parsed_body).not_to have_key("error_type")
         end
 
         it "does not return post content when the user can no longer see the post" do
