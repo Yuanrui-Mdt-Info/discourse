@@ -9,16 +9,24 @@ import ReviewableTopicLink from "discourse/components/reviewable/topic-link";
 import ReviewableTags from "discourse/components/reviewable-tags";
 import lazyHash from "discourse/helpers/lazy-hash";
 import highlightWatchedWords from "discourse/lib/highlight-watched-words";
+import { decorateVideoPlaceholders } from "discourse/lib/video-placeholders";
+import DDecoratedHtml from "discourse/ui-kit/d-decorated-html";
 import dCategoryBadge from "discourse/ui-kit/helpers/d-category-badge";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
 
 export default class ReviewableQueuedPost extends Component {
+  @service capabilities;
   @service modal;
   @service currentUser;
 
   get canViewRawEmail() {
     return this.currentUser?.can_view_raw_email;
+  }
+
+  @action
+  decorateVideos(element) {
+    decorateVideoPlaceholders(element, this.capabilities);
   }
 
   @action
@@ -63,9 +71,11 @@ export default class ReviewableQueuedPost extends Component {
 
     <div class="review-item__post">
       <div class="review-item__post-content">
-        <div class="post-body">
-          {{highlightWatchedWords @reviewable.cooked @reviewable}}
-        </div>
+        <DDecoratedHtml
+          @className="post-body"
+          @decorate={{this.decorateVideos}}
+          @html={{highlightWatchedWords @reviewable.cooked @reviewable}}
+        />
 
         <span>
           <PluginOutlet
