@@ -46,7 +46,7 @@ class PostActionsController < ApplicationController
       ).perform
 
     if result.failed?
-      render_json_error(result)
+      render_json_error(result, type: result.error_type)
     else
       if !guardian.can_see_post?(result.post)
         head :no_content

@@ -281,23 +281,20 @@ module PostGuardian
   end
 
   def can_delete_post_action?(post_action)
-    return false unless is_my_own?(post_action) && !post_action.is_private_message?
+    post_action_delete_denial_reason(post_action).nil?
+  end
 
-    ok_to_delete =
-      post_action.created_at > SiteSetting.post_undo_action_window_mins.minutes.ago &&
-        !post_action.post&.topic&.archived?
-
-    # NOTE: This looks strange...but we are checking if someone is posting anonymously
-    # as a AnonymousUser model, _not_ as Guardian::AnonymousUser which is a different thing
-    # used when !authenticated?
+  def post_action_delete_denial_reason(post_action)
+    return :invalid_access unless is_my_own?(post_action) && !post_action.is_private_message?
+    return :invalid_access if post_action.post&.topic&.archived?
     if authenticated? && is_anonymous?
-      return(
-        ok_to_delete && SiteSetting.allow_likes_in_anonymous_mode? && post_action.is_like? &&
-          is_my_own?(post_action)
-      )
+      return :invalid_access unless SiteSetting.allow_likes_in_anonymous_mode? && post_action.is_like?
     end
 
-    ok_to_delete
+    if post_action.created_at <= SiteSetting.post_undo_action_window_mins.minutes.ago
+      return post_action.is_like? ? :like_undo_expired : :invalid_access
+    end
+    nil
   end
 
   def can_receive_post_notifications?(post)
